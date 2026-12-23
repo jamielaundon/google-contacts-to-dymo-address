@@ -4,7 +4,7 @@ Dymo Label Software is great for creating mailing labels, but keeping multiple a
 ## Download and run
 
 1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest). Older versions are on the [releases page](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases).
-2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.2.1.zip`.
+2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.3.0.zip`.
 3. Extract the zip to a folder.
 4. Put your exported `google.csv` in the same folder. The [step-by-step guide](#step-by-step-guide) explains how to export it.
 5. Double-click `google-contacts-to-dymo-address.exe`. It creates `dymo.abx` in the same folder, ready to import into Dymo Label.
@@ -30,7 +30,12 @@ If something goes wrong, the program explains the problem and leaves any existin
 
 The exit code is 0 for success, 1 if the conversion failed and 2 for incorrect usage.
 
-The CSV must contain these columns: `Name`, `Given Name`, `Family Name` and `Address 1 - Formatted`. Exports that use other column names, such as `First Name` and `Last Name`, are not supported.
+Both versions of Google's CSV export work:
+
+* Current exports, with the columns `First Name`, `Last Name` and `Address 1 - Formatted`. The name on the label is made from the prefix, first, middle and last names, and suffix.
+* Older exports, with the columns `Name`, `Given Name`, `Family Name` and `Address 1 - Formatted`.
+
+Choose *Google CSV* when you export, not *Outlook CSV*. If a contact has several addresses, the first one that is filled in is used.
 
 ## Building from source
 
@@ -70,11 +75,11 @@ GitHub Actions builds every push and pull request on Windows and runs `tests/che
 To publish a release, push a version tag:
 
 ```
-git tag v1.2.1
-git push origin v1.2.1
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
-The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v1.2.1-beta.1`, are published as pre-releases.
+The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v1.3.0-beta.1`, are published as pre-releases.
 
 ## Step-by-step guide
 

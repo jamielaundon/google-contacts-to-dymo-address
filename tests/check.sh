@@ -44,6 +44,22 @@ check 'input only' 0 'Exported 3' 'my files/contacts.csv'
 same_as_example 'my files/dymo.abx'
 check 'input and output' 0 'Exported 3' google.csv labels.abx
 same_as_example labels.abx
+check 'new format' 0 'Exported 3' "$examples/google-new-format.csv" new.abx
+same_as_example new.abx
+{
+  echo 'Name Prefix,First Name,Middle Name,Last Name,Name Suffix,Address 1 - Formatted,Address 2 - Formatted,Address 3 - Formatted'
+  echo 'Dr,Ann,Bea,Cole,PhD,1 St,2 St,'
+  echo ',Dan,,,,, ,3 St'
+  echo ',Eve,,Fox,,,,'
+} > parts.csv
+check 'new format, name parts and later addresses' 0 'Line 4: skipped Eve Fox' parts.csv parts.abx
+for text in '<FileAs>Dr Ann Bea Cole PhD</FileAs>' '<FileAs>Dan</FileAs>' '1 St' '3 St'; do
+  grep -qF "$text" parts.abx || { echo "FAIL: missing $text"; ((failures++)); }
+done
+grep -qF '2 St' parts.abx && { echo 'FAIL: used the second address instead of the first'; ((failures++)); }
+printf '%s,Address 2 - Formatted\nTom Smith,Tom,Smith,,2 St\n' "$header" > second.csv
+check 'old format, second address' 0 'Exported 1' second.csv second.abx
+
 check 'output folder missing' 1 'could not be saved' google.csv nowhere/labels.abx
 check 'output is a folder' 1 'could not be saved' google.csv folder
 check 'output is the input' 1 'same file' google.csv ./google.csv
@@ -54,8 +70,8 @@ printf '\n\n' > blank.csv
 check 'only blank lines' 1 'only blank lines' blank.csv
 echo "$header" > header.csv
 check 'headings only' 1 'no contacts' header.csv
-printf 'First Name,Last Name,Address 1 - Formatted\nTom,Smith,1 St\n' > new.csv
-check 'newer Google headings' 1 'newer Google Contacts' new.csv
+printf 'First Name,Last Name,Home Street\nTom,Smith,1 St\n' > outlook.csv
+check 'Outlook file' 1 'looks like an Outlook' outlook.csv
 echo "${header//,/;}" > semi.csv
 check 'semicolons' 1 'semicolons or tabs' semi.csv
 printf 'PK\003\004\024\000\006\000junk\n' > excel.csv
