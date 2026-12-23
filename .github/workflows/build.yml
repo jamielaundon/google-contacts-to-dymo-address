@@ -1,0 +1,83 @@
+name: Build and release
+
+# Every push and pull request is built and checked.
+# Pushing a version tag such as v1.1.0 also publishes a release.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NAME: google-contacts-to-dymo-address
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build src/$NAME.sln -c Release -warnaserror
+
+      - name: Publish standalone executable
+        run: |
+          args=()
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            args+=("-p:Version=${GITHUB_REF_NAME#v}")
+          fi
+          dotnet publish src/$NAME -r win-x64 --self-contained \
+            -p:PublishSingleFile=true -p:DebugType=none "${args[@]}" -o publish
+          cp README.md LICENSE publish/
+
+      - name: Check output against the example
+        run: |
+          mkdir check
+          cp examples/google.csv check/
+          (cd check && ../publish/$NAME.exe)
+          diff --strip-trailing-cr examples/dymo.abx.xml check/dymo.abx
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: publish/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.NAME }}
+          path: publish
+
+      - name: Publish release
+        run: |
+          zip="$PWD/$NAME.$GITHUB_REF_NAME.zip"
+          (cd publish && zip -r "$zip" .)
+
+          # The release already exists if the tag was created from GitHub's Releases page.
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            flags=(--verify-tag --generate-notes)
+            # Tags such as v1.1.0-beta.1 are pre-releases.
+            if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" "${flags[@]}"
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
