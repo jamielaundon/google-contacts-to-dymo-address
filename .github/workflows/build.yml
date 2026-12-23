@@ -1,7 +1,7 @@
 name: Build and release
 
 # Every push and pull request is built and checked.
-# Pushing a version tag such as v1.1.0 also publishes a release.
+# Pushing a version tag such as v1.2.0 also publishes a release.
 on:
   push:
     branches: ['**']
@@ -40,12 +40,8 @@ jobs:
             -p:PublishSingleFile=true -p:DebugType=none "${args[@]}" -o publish
           cp README.md LICENSE publish/
 
-      - name: Check output against the example
-        run: |
-          mkdir check
-          cp examples/google.csv check/
-          (cd check && ../publish/$NAME.exe)
-          diff --strip-trailing-cr examples/dymo.abx.xml check/dymo.abx
+      - name: Check output and error handling
+        run: tests/check.sh publish/$NAME.exe
 
       - uses: actions/upload-artifact@v7
         with:
@@ -76,7 +72,7 @@ jobs:
           # The release already exists if the tag was created from GitHub's Releases page.
           if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             flags=(--verify-tag --generate-notes)
-            # Tags such as v1.1.0-beta.1 are pre-releases.
+            # Tags such as v1.2.0-beta.1 are pre-releases.
             if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
             gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" "${flags[@]}"
           fi

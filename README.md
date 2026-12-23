@@ -4,7 +4,7 @@ Dymo Label Software is great for creating mailing labels, but keeping multiple a
 ## Download and run
 
 1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest). Older versions are on the [releases page](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases).
-2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.1.0.zip`.
+2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.2.0.zip`.
 3. Extract the zip to a folder.
 4. Put your exported `google.csv` in the same folder. The [step-by-step guide](#step-by-step-guide) explains how to export it.
 5. Double-click `google-contacts-to-dymo-address.exe`. It creates `dymo.abx` in the same folder, ready to import into Dymo Label.
@@ -13,14 +13,20 @@ From v1.1.0, the program runs on 64-bit Windows with nothing else to install. v1
 
 The program isn't code-signed, so Windows may show a warning the first time you run it. To continue, choose *More info* > *Run anyway*.
 
-## Usage:
+## Usage
 
-`google-contacts-to-dymo-address`
+```
+google-contacts-to-dymo-address [input.csv] [output.abx]
+```
 
-* Fixed input filename `google.csv`
-* Fixed output filename `dymo.abx`
+* `input.csv` is the Google CSV export. If you leave it out, `google.csv` in the current folder is used.
+* `output.abx` is the address book to create. If you leave it out, `dymo.abx` is created in the same folder as the input. An existing file is overwritten.
 
-Both files are in the folder the tool is run from. An existing `dymo.abx` is overwritten.
+Put quotes around paths that contain spaces. Use `--help` to show the usage. It is also shown if there are too many arguments, or if there are none and `google.csv` isn't found.
+
+If something goes wrong, the program explains the problem and leaves any existing address book alone. For a CSV file it can't use, it also shows details such as the line, the text or the missing columns. Problems it can work around, such as a stray quote mark, are shown as warnings.
+
+The exit code is 0 for success, 1 if the conversion failed and 2 for incorrect usage.
 
 The CSV must contain these columns: `Name`, `Given Name`, `Family Name` and `Address 1 - Formatted`. Exports that use other column names, such as `First Name` and `Last Name`, are not supported.
 
@@ -39,6 +45,12 @@ cd examples
 dotnet run --project ../src/google-contacts-to-dymo-address
 ```
 
+To check the output and error messages (needs Bash, such as Git Bash on Windows):
+
+```
+tests/check.sh src/google-contacts-to-dymo-address/bin/Debug/net10.0/google-contacts-to-dymo-address
+```
+
 To create a standalone Windows program that doesn't need .NET installed:
 
 ```
@@ -51,16 +63,16 @@ See `examples/` for a sample input and the output it produces.
 
 ## Builds and releases
 
-GitHub Actions builds every push and pull request on Windows and checks the output against `examples/`. The standalone program can be downloaded from the *Artifacts* section of each run.
+GitHub Actions builds every push and pull request on Windows and runs `tests/check.sh`. The standalone program can be downloaded from the *Artifacts* section of each run.
 
 To publish a release, push a version tag:
 
 ```
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
-The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v1.1.0-beta.1`, are published as pre-releases.
+The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v1.2.0-beta.1`, are published as pre-releases.
 
 ## Step-by-step guide
 
