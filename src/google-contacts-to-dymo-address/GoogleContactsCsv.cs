@@ -5,12 +5,18 @@ namespace GoogleContactsToDymoAddress;
 
 public static class GoogleContactsCsv
 {
-    private const string FirstName = "Given Name";
-    private const string LastName = "Family Name";
-    private const string FullName = "Name";
-    private const string Address = "Address 1 - Formatted";
+    private const string FirstAddress = "Address 1 - Formatted";
 
-    private static readonly string[] RequiredColumns = [FullName, FirstName, LastName, Address];
+    /// <summary>The columns of one version of Google's export. The full name is its parts joined with spaces.</summary>
+    private sealed record Layout(string FirstName, string LastName, string[] FullNameParts, string[] Required);
+
+    private static readonly Layout OldLayout = new("Given Name", "Family Name", ["Name"],
+        ["Name", "Given Name", "Family Name", FirstAddress]);
+
+    // Current exports have no column for the whole name.
+    private static readonly Layout NewLayout = new("First Name", "Last Name",
+        ["Name Prefix", "First Name", "Middle Name", "Last Name", "Name Suffix"],
+        ["First Name", "Last Name", FirstAddress]);
 
     /// <summary>Reads the contacts. Problems that don't stop the conversion are passed to <paramref name="warn"/>.</summary>
     /// <exception cref="ConversionException">The file can't be opened or isn't a usable contacts export.</exception>
@@ -77,9 +83,14 @@ public static class GoogleContactsCsv
             {
                 throw new ConversionException("The input file contains only blank lines.", $"File: {path}");
             }
-            CheckHeaders(headers, path);
+            var layout = FindLayout(headers, path);
+            string[] fullNameColumns = [.. layout.FullNameParts.Where(c => HasColumn(headers, c))];
+            string[] addressColumns = [.. Enumerable.Range(1, headers.Length)
+                .Select(n => $"Address {n} - Formatted")
+                .TakeWhile(c => HasColumn(headers, c))];
 
             var contacts = new List<GoogleContact>();
+            var skipped = 0;
             while (csv.Read())
             {
                 ThrowIfUnclosedQuote();
@@ -88,11 +99,29 @@ public static class GoogleContactsCsv
                     warn($"Line {csv.LineNumber}: only {csv.FieldCount} of {headers.Length} columns are present; "
                         + "the missing ones are treated as blank.");
                 }
-                contacts.Add(new GoogleContact(
-                    FirstName: Field(csv, FirstName, path),
-                    LastName: Field(csv, LastName, path),
-                    FullName: Field(csv, FullName, path),
-                    Address: Field(csv, Address, path)));
+
+                var contact = new GoogleContact(
+                    FirstName: Field(csv, layout.FirstName, path),
+                    LastName: Field(csv, layout.LastName, path),
+                    FullName: string.Join(' ', fullNameColumns.Select(c => Field(csv, c, path)).Where(p => p.Length > 0)),
+                    // Use the first address that is filled in.
+                    Address: addressColumns.Select(c => Field(csv, c, path).TrimEnd()).FirstOrDefault(a => a.Length > 0, ""));
+                if (contact.Address.Length == 0)
+                {
+                    var name = string.IsNullOrWhiteSpace(contact.FullName) ? "a contact with no name" : Preview(contact.FullName);
+                    warn($"Line {csv.LineNumber}: skipped {name}, because there is no address.");
+                    skipped++;
+                    continue;
+                }
+                contacts.Add(contact);
+            }
+
+            if (contacts.Count == 0 && skipped > 0)
+            {
+                throw new ConversionException("None of the contacts in the input file have an address.",
+                    $"File:     {path}",
+                    $"Contacts: {skipped}",
+                    $"Checked:  {string.Join(", ", addressColumns)}");
             }
 
             if (contacts.Count == 0)
@@ -128,21 +157,25 @@ public static class GoogleContactsCsv
         }
     }
 
-    private static void CheckHeaders(string[] headers, string path)
+    private static bool HasColumn(string[] headers, string column) =>
+        headers.Any(h => h.Trim().Equals(column, StringComparison.OrdinalIgnoreCase));
+
+    private static Layout FindLayout(string[] headers, string path)
     {
-        var found = headers.Select(h => h.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var missing = RequiredColumns.Where(c => !found.Contains(c)).ToList();
-        if (missing.Count == 0)
+        foreach (var layout in (Layout[])[NewLayout, OldLayout])
         {
-            return;
+            if (layout.Required.All(c => HasColumn(headers, c)))
+            {
+                return layout;
+            }
         }
 
         const int maxShown = 50;
         List<string> details =
         [
             $"File:     {path}",
-            $"Missing:  {string.Join(", ", missing)}",
-            $"Required: {string.Join(", ", RequiredColumns)}",
+            $"Current Google exports need: {Describe(NewLayout)}",
+            $"Older Google exports need:   {Describe(OldLayout)}",
             $"Found {headers.Length} column(s) on the first line:",
             .. headers.Take(maxShown).Select((h, i) => $"  {i + 1}. {Preview(h)}"),
         ];
@@ -155,16 +188,18 @@ public static class GoogleContactsCsv
         {
             details.Add("This looks like an Excel or zip file. Export from Google Contacts as Google CSV instead.");
         }
-        else if (found.Contains("First Name") && found.Contains("Last Name"))
+        else if (HasColumn(headers, "Home Street") || HasColumn(headers, "Business Street"))
         {
-            details.Add("This looks like a newer Google Contacts or an Outlook export, which uses column names "
-                + "this program does not support.");
+            details.Add("This looks like an Outlook CSV file. Export from Google Contacts as Google CSV instead.");
         }
         else if (headers.Length == 1 && headers[0].AsSpan().IndexOfAny(';', '\t') >= 0)
         {
             details.Add("The columns seem to be separated by semicolons or tabs. They must be separated by commas.");
         }
         throw new ConversionException("The input file does not have the columns this program needs.", details);
+
+        string Describe(Layout layout) => string.Join(", ",
+            layout.Required.Select(c => HasColumn(headers, c) ? c : $"{c} (missing)"));
     }
 
     private static string Field(CsvReader csv, string column, string path)

@@ -1,3 +1,4 @@
+using System.Text;
 using GoogleContactsToDymoAddress;
 
 const string defaultInput = "google.csv";
@@ -7,12 +8,23 @@ const int success = 0;
 const int failed = 1;
 const int badUsage = 2;
 
+// Show names in any alphabet. Redirected output keeps the encoding the other program expects.
+var originalEncoding = Console.OutputEncoding;
+if (!Console.IsOutputRedirected && !Console.IsErrorRedirected)
+{
+    Console.OutputEncoding = Encoding.UTF8;
+}
+
 Console.WriteLine("Google Contacts to Dymo Address");
 Console.WriteLine("-------------------------------");
 Console.WriteLine();
 
 var exitCode = Run();
 ConsoleWindow.WaitIfClosing();
+if (!Console.IsOutputRedirected && !Console.IsErrorRedirected)
+{
+    Console.OutputEncoding = originalEncoding;
+}
 return exitCode;
 
 int Run()
