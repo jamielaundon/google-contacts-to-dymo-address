@@ -40,12 +40,8 @@ jobs:
             -p:PublishSingleFile=true -p:DebugType=none "${args[@]}" -o publish
           cp README.md LICENSE publish/
 
-      - name: Check output against the example
-        run: |
-          mkdir check
-          cp examples/google.csv check/
-          (cd check && ../publish/$NAME.exe)
-          diff --strip-trailing-cr examples/dymo.abx.xml check/dymo.abx
+      - name: Check output and error handling
+        run: tests/check.sh publish/$NAME.exe
 
       - uses: actions/upload-artifact@v7
         with:
