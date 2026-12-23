@@ -1,8 +1,17 @@
 # Google Contacts To Dymo Address
 Dymo Label Software is great for creating mailing labels, but keeping multiple addressbooks up to date is hard. Keep your contacts up to date in Google Contacts, and use this tool to convert them to a Dymo Addressbook suitable for opening in Dymo Label Software v8.5.1. This tool converts Google Contacts CSV files to Dymo Addressbook ABX files.
 
-## Latest Version
-The latest compiled version is on the [releases page](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest). Release v1.0.1 is a Windows program for .NET Framework 4.5. The source has since moved to .NET 10; to use that version, build it as described below.
+## Download and run
+
+1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest). Older versions are on the [releases page](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases).
+2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.1.0.zip`.
+3. Extract the zip to a folder.
+4. Put your exported `google.csv` in the same folder. The [step-by-step guide](#step-by-step-guide) explains how to export it.
+5. Double-click `google-contacts-to-dymo-address.exe`. It creates `dymo.abx` in the same folder, ready to import into Dymo Label.
+
+From v1.1.0, the program runs on 64-bit Windows with nothing else to install. v1.0.1 needs .NET Framework 4.5 or later, and its `CsvHelper.dll` must stay in the same folder as the program.
+
+The program isn't code-signed, so Windows may show a warning the first time you run it. To continue, choose *More info* > *Run anyway*.
 
 ## Usage:
 
@@ -47,11 +56,11 @@ GitHub Actions builds every push and pull request on Windows and checks the outp
 To publish a release, push a version tag:
 
 ```
-git tag v2.0.0
-git push origin v2.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
-The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v2.0.0-beta.1`, are published as pre-releases.
+The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v1.1.0-beta.1`, are published as pre-releases.
 
 ## Step-by-step guide
 

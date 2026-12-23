@@ -6,10 +6,10 @@
     <RootNamespace>GoogleContactsToDymoAddress</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Authors>Jamie Laundon</Authors>
     <Description>Converts Google Contacts CSV to Dymo Label ABX Addressbook</Description>
-    <Copyright>Copyright © 2015 Jamie Laundon</Copyright>
+    <Copyright>Copyright © 2015-2027 Jamie Laundon</Copyright>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,7 +1,7 @@
 name: Build and release
 
 # Every push and pull request is built and checked.
-# Pushing a version tag such as v2.0.0 also publishes a release.
+# Pushing a version tag such as v1.1.0 also publishes a release.
 on:
   push:
     branches: ['**']
@@ -76,7 +76,7 @@ jobs:
           # The release already exists if the tag was created from GitHub's Releases page.
           if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             flags=(--verify-tag --generate-notes)
-            # Tags such as v2.0.0-beta.1 are pre-releases.
+            # Tags such as v1.1.0-beta.1 are pre-releases.
             if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
             gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" "${flags[@]}"
           fi
