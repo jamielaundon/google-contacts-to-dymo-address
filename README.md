@@ -40,6 +40,19 @@ The CSV is read with [CsvHelper](https://joshclose.github.io/CsvHelper/).
 
 See `examples/` for a sample input and the output it produces.
 
+## Builds and releases
+
+GitHub Actions builds every push and pull request on Windows and checks the output against `examples/`. The standalone program can be downloaded from the *Artifacts* section of each run.
+
+To publish a release, push a version tag:
+
+```
+git tag v2.0.0
+git push origin v2.0.0
+```
+
+The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v2.0.0-beta.1`, are published as pre-releases.
+
 ## Step-by-step guide
 
 * View your contacts at https://contacts.google.com
