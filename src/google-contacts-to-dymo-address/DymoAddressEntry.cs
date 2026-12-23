@@ -12,8 +12,9 @@ public class DymoAddressEntry
 
     public DymoAddressEntry(GoogleContact contact)
     {
-        // The label text is the name followed by the address.
-        AddressData = contact.FullName + Environment.NewLine + contact.Address + Environment.NewLine;
+        // The label text is the name, if there is one, followed by the address.
+        var nameLine = string.IsNullOrWhiteSpace(contact.FullName) ? "" : contact.FullName + Environment.NewLine;
+        AddressData = nameLine + contact.Address + Environment.NewLine;
         Name = new DymoName
         {
             FirstName = contact.FirstName,

@@ -4,7 +4,7 @@ Dymo Label Software is great for creating mailing labels, but keeping multiple a
 ## Download and run
 
 1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest). Older versions are on the [releases page](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases).
-2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.2.0.zip`.
+2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.2.1.zip`.
 3. Extract the zip to a folder.
 4. Put your exported `google.csv` in the same folder. The [step-by-step guide](#step-by-step-guide) explains how to export it.
 5. Double-click `google-contacts-to-dymo-address.exe`. It creates `dymo.abx` in the same folder, ready to import into Dymo Label.
@@ -23,6 +23,8 @@ google-contacts-to-dymo-address [input.csv] [output.abx]
 * `output.abx` is the address book to create. If you leave it out, `dymo.abx` is created in the same folder as the input. An existing file is overwritten.
 
 Put quotes around paths that contain spaces. Use `--help` to show the usage. It is also shown if there are too many arguments, or if there are none and `google.csv` isn't found.
+
+Contacts with no address are skipped, with a warning that names each one.
 
 If something goes wrong, the program explains the problem and leaves any existing address book alone. For a CSV file it can't use, it also shows details such as the line, the text or the missing columns. Problems it can work around, such as a stray quote mark, are shown as warnings.
 
@@ -68,11 +70,11 @@ GitHub Actions builds every push and pull request on Windows and runs `tests/che
 To publish a release, push a version tag:
 
 ```
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.2.1
+git push origin v1.2.1
 ```
 
-The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v1.2.0-beta.1`, are published as pre-releases.
+The tag sets the program's version, and a zip of the program is attached to the release. Tags with a suffix, such as `v1.2.1-beta.1`, are published as pre-releases.
 
 ## Step-by-step guide
 

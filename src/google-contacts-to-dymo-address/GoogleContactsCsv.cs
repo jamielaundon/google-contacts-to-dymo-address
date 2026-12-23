@@ -80,6 +80,7 @@ public static class GoogleContactsCsv
             CheckHeaders(headers, path);
 
             var contacts = new List<GoogleContact>();
+            var skipped = 0;
             while (csv.Read())
             {
                 ThrowIfUnclosedQuote();
@@ -88,11 +89,28 @@ public static class GoogleContactsCsv
                     warn($"Line {csv.LineNumber}: only {csv.FieldCount} of {headers.Length} columns are present; "
                         + "the missing ones are treated as blank.");
                 }
-                contacts.Add(new GoogleContact(
+
+                var contact = new GoogleContact(
                     FirstName: Field(csv, FirstName, path),
                     LastName: Field(csv, LastName, path),
                     FullName: Field(csv, FullName, path),
-                    Address: Field(csv, Address, path)));
+                    Address: Field(csv, Address, path).TrimEnd());
+                if (contact.Address.Length == 0)
+                {
+                    var name = string.IsNullOrWhiteSpace(contact.FullName) ? "a contact with no name" : Preview(contact.FullName);
+                    warn($"Line {csv.LineNumber}: skipped {name}, because there is no address.");
+                    skipped++;
+                    continue;
+                }
+                contacts.Add(contact);
+            }
+
+            if (contacts.Count == 0 && skipped > 0)
+            {
+                throw new ConversionException("None of the contacts in the input file have an address.",
+                    $"File:     {path}",
+                    $"Contacts: {skipped}",
+                    $"Column:   {Address}");
             }
 
             if (contacts.Count == 0)

@@ -67,10 +67,19 @@ check 'unclosed quote' 1 'line 3'
 printf '%s\nTom\vSmith,Tom,Smith,1 St\n' "$header" > google.csv
 check 'unsupported character' 1 'U+000B'
 cmp before.abx dymo.abx || { echo 'FAIL: a failed run changed dymo.abx'; ((failures++)); }
-printf '%s\nTom "T" Smith,Tom,Smith,1 St\nJane,Jane\n🎉 Zoë,Zoë,,東京\n' "$header" > google.csv
+printf '%s\nTom "T" Smith,Tom,Smith,1 St\nJane Watson,Jane\n🎉 Zoë,Zoë,,東京\n' "$header" > google.csv
 check 'stray quote' 0 'Line 2: misplaced quote'
 check 'short row' 0 'Line 3: only 2 of 4'
 grep -q '🎉 Zoë' dymo.abx || { echo 'FAIL: emoji lost'; ((failures++)); }
+check 'no address' 0 'Line 3: skipped Jane Watson'
+grep -q 'Jane' dymo.abx && { echo 'FAIL: contact without an address was exported'; ((failures++)); }
+
+printf '%s\nTom,Tom,,"1 St\nTown\n\n"\n,,,"2 St\nTown"\n,,,\n' "$header" > google.csv
+check 'untidy addresses' 0 'Exported 2'
+check 'blank row' 0 'Line 8: skipped a contact with no name'
+tr -d '\r' < dymo.abx | grep -qE '^$|<AddressData>$' && { echo 'FAIL: blank line in an address'; ((failures++)); }
+printf '%s\nTom,Tom,,\nJane,Jane,," "\n' "$header" > google.csv
+check 'no addresses at all' 1 'None of the contacts'
 
 echo
 if ((failures)); then echo "$failures check(s) failed"; exit 1; fi
