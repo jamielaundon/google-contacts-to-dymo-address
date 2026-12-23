@@ -67,15 +67,10 @@ The tag sets the program's version, and a zip of the program is attached to the 
 * View your contacts at https://contacts.google.com
 * Add your contacts to a group, for example *Newsletter*
 * Choose *More* > *Export*
-   ![More - Export](https://cdn.laundon.org/dymo1.png)
 * Select the Group you wish to export
-   ![Select The Group](https://cdn.laundon.org/dymo2.png)
 * Select Google CSV format, and choose *Export*
 * `google.csv` will be downloaded. Place this in the same folder as `google-contacts-to-dymo-address`, ensuring the file is called `google.csv`.
 * Run `google-contacts-to-dymo-address`
-   ![Run google-contacts-to-dymo-address](https://cdn.laundon.org/dymo3.png)
 * Open Dymo Label, and choose *Address Book* > *Import*
-   ![Address Book - Import](https://cdn.laundon.org/dymo4.png)
 * Select the `dymo.abx` that has been generated
-   ![Address Book Successfully Imported](https://cdn.laundon.org/dymo5.png)
 * Print your labels
