@@ -16,4 +16,18 @@
     <PackageReference Include="CsvHelper" Version="34.1.0" />
   </ItemGroup>
 
+  <!-- Put the licences next to the program. A self-contained build includes the .NET runtime, so it
+       also gets the notices of the exact runtime version used. -->
+  <Target Name="AddLicences" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="../../LICENSE" RelativePath="LICENSE" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+      <ResolvedFileToPublish Include="../../THIRD-PARTY-NOTICES.txt" RelativePath="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(SelfContained)' == 'true'">
+      <NetRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <ResolvedFileToPublish Include="%(NetRuntimePack.PackageDirectory)/LICENSE.TXT" RelativePath="DOTNET-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+      <ResolvedFileToPublish Include="%(NetRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT" RelativePath="DOTNET-THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
 </Project>

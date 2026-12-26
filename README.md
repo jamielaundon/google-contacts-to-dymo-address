@@ -93,3 +93,7 @@ The tag sets the program's version, and a zip of the program is attached to the 
 * Open Dymo Label, and choose *Address Book* > *Import*
 * Select the `dymo.abx` that has been generated
 * Print your labels
+
+## Licence
+
+[MIT](LICENSE). The download also contains other software, listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) with its licences.
