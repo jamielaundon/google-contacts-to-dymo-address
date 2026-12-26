@@ -38,7 +38,13 @@ jobs:
           fi
           dotnet publish src/$NAME -r win-x64 --self-contained \
             -p:PublishSingleFile=true -p:DebugType=none "${args[@]}" -o publish
-          cp README.md LICENSE publish/
+          cp README.md publish/
+
+      - name: Check that the licences are included
+        run: |
+          for file in LICENSE THIRD-PARTY-NOTICES.txt DOTNET-LICENSE.txt DOTNET-THIRD-PARTY-NOTICES.txt; do
+            test -s "publish/$file" || { echo "::error::$file is missing"; exit 1; }
+          done
 
       - name: Check output and error handling
         run: tests/check.sh publish/$NAME.exe
