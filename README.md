@@ -3,13 +3,13 @@ Dymo Label Software is great for creating mailing labels, but keeping multiple a
 
 ## Download and run
 
-1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest). Older versions are on the [releases page](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases).
+1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest).
 2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.4.0.zip`.
 3. Extract the zip to a folder.
 4. Put your exported `google.csv` in the same folder. The [step-by-step guide](#step-by-step-guide) explains how to export it.
 5. Double-click `google-contacts-to-dymo-address.exe`. It creates `dymo.abx` in the same folder, ready to import into Dymo Label.
 
-From v1.1.0, the program runs on 64-bit Windows with nothing else to install. v1.0.1 needs .NET Framework 4.5 or later, and its `CsvHelper.dll` must stay in the same folder as the program.
+The program runs on 64-bit Windows with nothing else to install.
 
 The program isn't code-signed, so Windows may show a warning the first time you run it. To continue, choose *More info* > *Run anyway*.
 
