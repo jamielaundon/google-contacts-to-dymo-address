@@ -3,13 +3,13 @@ Dymo Label Software is great for creating mailing labels, but keeping multiple a
 
 ## Download and run
 
-1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest). Older versions are on the [releases page](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases).
+1. Open the [latest release](https://github.com/jamielaundon/google-contacts-to-dymo-address/releases/latest).
 2. Under *Assets*, download `google-contacts-to-dymo-address.v<version>.zip`, for example `google-contacts-to-dymo-address.v1.4.0.zip`.
 3. Extract the zip to a folder.
 4. Put your exported `google.csv` in the same folder. The [step-by-step guide](#step-by-step-guide) explains how to export it.
 5. Double-click `google-contacts-to-dymo-address.exe`. It creates `dymo.abx` in the same folder, ready to import into Dymo Label.
 
-From v1.1.0, the program runs on 64-bit Windows with nothing else to install. v1.0.1 needs .NET Framework 4.5 or later, and its `CsvHelper.dll` must stay in the same folder as the program.
+The program runs on 64-bit Windows with nothing else to install.
 
 The program isn't code-signed, so Windows may show a warning the first time you run it. To continue, choose *More info* > *Run anyway*.
 
@@ -72,7 +72,7 @@ See `examples/` for a sample input and the output it produces.
 
 GitHub Actions builds every push and pull request on Windows and runs `tests/check.sh`. The standalone program can be downloaded from the *Artifacts* section of each run.
 
-To publish a release, push a version tag:
+To publish a release, add the new version to the [version history](#version-history), merge it to `main`, then push a version tag:
 
 ```
 git tag v1.4.0
@@ -93,6 +93,37 @@ The tag sets the program's version, and a zip of the program is attached to the 
 * Open Dymo Label, and choose *Address Book* > *Import*
 * Select the `dymo.abx` that has been generated
 * Print your labels
+
+## Version history
+
+### 1.4.0 (26 December 2026)
+
+* Changed the licence from GPL-2.0 to MIT.
+* The download now includes the licences of the third-party software it contains.
+
+### 1.3.0 (23 December 2026)
+
+* Added support for Google's current CSV export, which has `First Name` and `Last Name` columns. Older exports still work.
+* If a contact's first address is empty, the next one that is filled in is used.
+* Contacts with no address are skipped, with a warning.
+* Blank lines are no longer added after an address, or in place of a missing name.
+* Names in any alphabet are shown correctly in the console.
+
+### 1.2.0 (23 December 2026)
+
+* You can choose the input and output files, and show help with `--help`.
+* Problems with the CSV file are explained, with details such as the line and column.
+* A failed run no longer damages an existing address book.
+* The window stays open after a double-click until you press a key.
+
+### 1.1.0 (23 December 2026)
+
+* Moved from .NET Framework 4.5 to .NET 10. The program is now a single file for 64-bit Windows, with nothing else to install.
+* Updated CsvHelper from 2.13.5 to 34.1.0.
+
+### 1.0.1 (29 December 2015)
+
+* First release.
 
 ## Licence
 
